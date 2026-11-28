@@ -1,37 +1,40 @@
-// The example page: a list.
-import { today } from "../lib/dates.js";
-import { newId } from "../lib/layout.js";
+// The page: net worth, the journal, and one account's register, over a single book.
+import { card, h } from "../lib/ui.js";
 import { open } from "../lib/lekha.js";
-import { adder, ask, card, h } from "../lib/ui.js";
-import { done, pending, snapshot } from "./list.js";
+import { shape, statements } from "./book.js";
+import { check } from "./check.js";
+import * as accounts from "./accounts.js";
+import * as journal from "./journal.js";
+import * as setup from "./setup.js";
+import * as worth from "./worth.js";
 
-let lekha;
-const add = adder("Add an item", (text) => lekha.put({ id: newId(), date: today(), text, done: false }));
-const adding = card(null, add);
-const [todo, finished] = [h("div", { className: "contents" }), h("div", { className: "contents" })];
-document.getElementById("list").append(adding, todo);
-document.getElementById("done").append(finished);
+const pages = [worth, journal, accounts, setup];
+const idle = card(null, h("p", { className: "empty" }, "The book is empty.  In Settings, connect a repo made from the data template."));
 
-async function edit(item) {
-  const text = await ask("Edit item", { input: "Item", value: item.text, ok: "Save" });
-  if (text) lekha.put({ ...item, text });
+// An account's statement lines sit in `statements/<id>`, so the chart says where to look.
+function read(lekha) {
+  const chart = lekha.rows("chart");
+  const lines = chart.filter((row) => !row.kind).map((row) => [row.id, lekha.rows(statements(row.id))]).filter(([, rows]) => rows.length);
+  return shape({
+    settings: lekha.settings,
+    chart,
+    journal: lekha.rows("journal"),
+    prices: lekha.rows("prices"),
+    lines: Object.fromEntries(lines),
+  });
 }
 
-const row = (item, locked) =>
-  h("li", { className: "item" },
-    h("button", { type: "button", className: item.done ? "text done" : "text", disabled: locked, onclick: () => lekha.put({ ...item, done: !item.done }) }, item.text),
-    !locked && h("button", { type: "button", className: "btn link", onclick: () => edit(item) }, "Edit"),
-    !locked && h("button", { type: "button", className: "btn x", "aria-label": `Remove ${item.text}`, onclick: () => lekha.remove(item.id) }, "×"));
-
-const list = (items, empty, locked) => card(null, items.length ? h("ul", { className: "list" }, items.map((item) => row(item, locked))) : h("p", { className: "empty" }, empty));
-
-function render(current) {
-  lekha = current;
-  const { locked } = lekha.info;
-  const rows = lekha.rows();
-  adding.hidden = locked;
-  todo.replaceChildren(list(pending(rows), "Nothing to do.", locked));
-  finished.replaceChildren(list(done(rows), "Nothing done yet.", locked));
+function render(lekha) {
+  const book = read(lekha);
+  if (!book.accounts.size) {
+    document.getElementById("worth").replaceChildren(idle);
+    document.getElementById("journal").replaceChildren();
+    document.getElementById("accounts").replaceChildren();
+    document.getElementById("setup").replaceChildren();
+    return;
+  }
+  const report = check(book);
+  for (const page of pages) page.draw(book, report, lekha);
 }
 
-open({ name: "List", noun: "list", render, snapshot });
+open({ name: "Arth", book: true, chunk: (row) => row.chunk, render });

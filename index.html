@@ -5,21 +5,48 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="List">
-<title>List</title>
+<meta name="apple-mobile-web-app-title" content="Arth">
+<title>Arth</title>
 <link rel="icon" href="icon.svg">
 <link rel="stylesheet" href="lib/lekha.css">
 <script src="lib/theme.js"></script>
 <style>
-.item { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: center; }
-.item .text { padding: 8px 0; border: 0; background: none; text-align: left; }
-.item .text.done { color: var(--grey); text-decoration: line-through; }
+h3 { margin-top: 4px; font-size: 13px; font-weight: 700; color: var(--grey); }
+.big { font-size: 28px; font-weight: 800; letter-spacing: -.01em; }
+.line { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.line small { display: block; font-size: 12px; color: var(--grey); }
+.line strong { white-space: nowrap; }
+li.error, li.hint { font-size: 14px; }
+.entry { display: grid; gap: 10px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.posting { display: grid; grid-template-columns: minmax(0, 1fr) 8em 5em 40px; gap: 6px; align-items: center; }
+.txn { display: grid; gap: 2px; width: 100%; padding: 8px; margin: 0 -8px; box-sizing: content-box; background: none; border: 1px solid transparent; border-radius: 8px; text-align: left; }
+.txn:hover { background: var(--soft); }
+.txn.on { border-color: var(--accent); }
+.txn .head { margin-bottom: 2px; }
+.leg { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--grey); }
+.toolbar { display: grid; gap: 8px; }
+.sheet { width: min(560px, calc(100% - 24px)); max-height: calc(100% - 24px); overflow: auto; }
+.sheet h2 { font-size: 16px; }
+.sheet .hint { font-weight: 400; }
+.scroll { overflow-x: auto; }
+.register { width: 100%; border-collapse: collapse; font-size: 14px; }
+.register th { padding: 4px 8px 4px 0; text-align: left; font-size: 12px; font-weight: 700; color: var(--grey); }
+.register td { padding: 6px 8px 6px 0; border-top: 1px solid var(--line); white-space: nowrap; }
+.register .num { text-align: right; font-variant-numeric: tabular-nums; }
+@media (max-width: 520px) {
+  .pair { grid-template-columns: 1fr; }
+  .posting { grid-template-columns: minmax(0, 1fr) 6.5em 4.5em 36px; }
+  .posting > select:first-child { grid-column: 1 / -1; }
+}
 </style>
 </head>
 <body>
 <main>
-  <section id="list" data-tab="List"></section>
-  <section id="done" data-tab="Done"></section>
+  <section id="worth" data-tab="Worth"></section>
+  <section id="journal" data-tab="Journal"></section>
+  <section id="accounts" data-tab="Accounts"></section>
+  <section id="settings"><div id="setup" class="contents"></div></section>
 </main>
 <script type="module" src="app/main.js"></script>
 </body>
